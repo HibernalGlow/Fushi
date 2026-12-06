@@ -116,6 +116,8 @@ dependencies:
     path: ../packages/fushi_launch_presence
   fushi_torrent:
     path: ../packages/fushi_torrent
+  fushi_video_player:
+    path: ../packages/fushi_video_player
   google_sign_in: ^6.2.2
   extension_google_sign_in_as_googleapis_auth: ^2.0.12
   googleapis: ^13.2.0
