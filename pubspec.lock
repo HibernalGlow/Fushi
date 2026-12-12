@@ -390,14 +390,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.2"
-  csv:
-    dependency: transitive
-    description:
-      name: csv
-      sha256: "016b31a51a913744a0a1655c74ff13c9379e1200e246a03d96c81c5d9ed297b5"
-      url: "https://pub.dev"
-    source: hosted
-    version: "5.0.2"
   cupertino_icons:
     dependency: transitive
     description:
@@ -984,6 +976,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  fushi_video_player:
+    dependency: transitive
+    description:
+      path: "packages/fushi_video_player"
+      relative: true
+    source: path
+    version: "0.1.0"
   gal:
     dependency: transitive
     description:
@@ -1283,14 +1282,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.2"
-  json2yaml:
-    dependency: transitive
-    description:
-      name: json2yaml
-      sha256: da94630fbc56079426fdd167ae58373286f603371075b69bf46d848d63ba3e51
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.0.1"
   json_annotation:
     dependency: transitive
     description:
@@ -2038,6 +2029,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.0"
+  serial_csv:
+    dependency: transitive
+    description:
+      name: serial_csv
+      sha256: "2d62bb70cb3ce7251383fc86ea9aae1298ab1e57af6ef4e93b6a9751c5c268dd"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.2"
   share_plus:
     dependency: transitive
     description:
@@ -2159,18 +2158,18 @@ packages:
     dependency: transitive
     description:
       name: slang
-      sha256: "05446f81f3b17261a054723cd09537cc66e45ee9884b8f737e0572f8e5ded517"
+      sha256: "4dc638afbcbb95392dbad4ae1d89d8fac568a1a9651c0c546a28856d10438698"
       url: "https://pub.dev"
     source: hosted
-    version: "3.17.0"
+    version: "4.19.3"
   slang_flutter:
     dependency: transitive
     description:
       name: slang_flutter
-      sha256: e94985f9408381389f88b7c3de62154b85c91ce17d208c7b5813eacba673af95
+      sha256: "2348a39432c48d7c890a2a1e3409b9faae3e49f117fe56d390d4236de8d064f4"
       url: "https://pub.dev"
     source: hosted
-    version: "3.17.0"
+    version: "4.19.0"
   sliver_tools:
     dependency: transitive
     description:

@@ -1,8 +1,8 @@
-// Generates fushi/lib/i18n/strings.g.dart from the 17 i18n json files.
+// Generates fushi/lib/i18n/strings*.g.dart from the i18n JSON files.
 //
 //   dart fushi/tool/gen_i18n.dart [--force]      (from any directory)
 //
-// strings.g.dart is NOT tracked in git (37 MB, rewritten by every key change);
+// Generated locale files are not tracked in git;
 // every place that analyzes, tests or builds the app runs this first, after
 // pub get: tool/bootstrap.ps1, tool/bootstrap.sh, the melos bootstrap post
 // hook, fushi/tool/dist_test/worker_prepare.sh, the .github/actions/gen-i18n
@@ -17,12 +17,12 @@
 // fushi/tool/baked_secrets.dart). That step is cheap and always runs, before
 // the stamp check.
 //
-// Output is `dart run slang` + `dart format` of that one file — byte-identical
-// to what used to be committed. A stamp in fushi/.dart_tool keyed by every
+// Output is `dart run slang` + `dart format` of the entry point and locale
+// files. A stamp in fushi/.dart_tool keyed by every
 // input (slang.yaml, the json files, the lockfile that pins slang, the Dart
-// SDK that formats, this script) plus the output's own hash makes a repeat run
-// a no-op; any change to inputs, a missing output or a hand-edited output
-// regenerates it.
+// SDK that formats, this script) plus the hashes of all outputs makes a
+// repeat run a no-op. A missing, stale or hand-edited locale file regenerates
+// the whole set.
 import 'dart:convert';
 import 'dart:io';
 
@@ -33,6 +33,7 @@ import 'test_flow/step_processes.dart';
 
 const String _stampName = 'fushi_gen_i18n.stamp';
 const String _output = 'lib/i18n/strings.g.dart';
+final RegExp _generatedName = RegExp(r'^strings(?:_[A-Za-z0-9_]+)?\.g\.dart$');
 
 Future<void> main(List<String> args) async {
   final bool force = args.contains('--force');
@@ -52,7 +53,7 @@ Future<void> main(List<String> args) async {
   // Two heavy commands / git hooks in one worktree may race here: hold an
   // exclusive OS lock (released by the OS if this process dies) across the
   // stamp check and the regeneration, so the second waits and then sees an
-  // up-to-date stamp instead of rewriting the same 37 MB file concurrently.
+  // up-to-date stamp instead of rewriting the same locale files concurrently.
   final File lockFile = File('${app.path}/.dart_tool/fushi_gen_i18n.lock');
   lockFile.parent.createSync(recursive: true);
   final RandomAccessFile lock = lockFile.openSync(mode: FileMode.append);
@@ -77,11 +78,12 @@ Future<void> _generateIfStale(
   String inputs, {
   required bool force,
 }) async {
+  final List<File> previousOutputs = _generatedFiles(output.parent);
   if (!force && output.existsSync() && stamp.existsSync()) {
     final Object? saved = _tryDecode(stamp.readAsStringSync());
     if (saved is Map &&
         saved['inputs'] == inputs &&
-        saved['output'] == _fileHash(output)) {
+        saved['outputs'] == _outputsHash(previousOutputs)) {
       stdout.writeln('gen_i18n: $_output up to date');
       return;
     }
@@ -90,17 +92,31 @@ Future<void> _generateIfStale(
   final Stopwatch watch = Stopwatch()..start();
   // The Dart executable running this script: the same SDK pub get used.
   final String dart = Platform.resolvedExecutable;
+  // Slang only writes current locales. Remove old generated files so a
+  // removed locale does not linger and an incomplete run cannot be stamped.
+  if (stamp.existsSync()) stamp.deleteSync();
+  for (final File file in previousOutputs) {
+    file.deleteSync();
+  }
   await _run(dart, <String>['run', 'slang'], app);
-  await _run(dart, <String>['format', _output], app);
   if (!output.existsSync()) {
     stderr.writeln('gen_i18n: slang reported success but wrote no $_output');
     exit(1);
   }
-  stamp.parent.createSync(recursive: true);
+  final List<File> outputs = _generatedFiles(output.parent);
+  await _run(dart, <String>[
+    'format',
+    ...outputs.map((File file) => file.path),
+  ], app);
   stamp.writeAsStringSync(
-    jsonEncode(<String, String>{'inputs': inputs, 'output': _fileHash(output)}),
+    jsonEncode(<String, String>{
+      'inputs': inputs,
+      'outputs': _outputsHash(outputs),
+    }),
   );
-  stdout.writeln('gen_i18n: generated $_output in ${watch.elapsed.inSeconds}s');
+  stdout.writeln(
+    'gen_i18n: generated ${outputs.length} files in ${watch.elapsed.inSeconds}s',
+  );
 }
 
 /// fushi/ (the app package), from this script's location.
@@ -138,7 +154,26 @@ String inputsHash(Directory app) {
   return sink.events.single.toString();
 }
 
-String _fileHash(File f) => sha256.convert(f.readAsBytesSync()).toString();
+List<File> _generatedFiles(Directory directory) =>
+    directory
+        .listSync(followLinks: false)
+        .whereType<File>()
+        .where((File f) => _generatedName.hasMatch(f.uri.pathSegments.last))
+        .toList()
+      ..sort((File a, File b) => a.path.compareTo(b.path));
+
+String _outputsHash(List<File> files) => sha256
+    .convert(
+      utf8.encode(
+        jsonEncode(<String, String>{
+          for (final File file in files)
+            file.uri.pathSegments.last: sha256
+                .convert(file.readAsBytesSync())
+                .toString(),
+        }),
+      ),
+    )
+    .toString();
 
 Object? _tryDecode(String s) {
   try {
