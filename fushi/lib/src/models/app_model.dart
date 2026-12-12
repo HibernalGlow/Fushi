@@ -6594,7 +6594,7 @@ class AppModel
     debugPrint('[Fushi] init: populate maps + audio DB (parallel)');
     populateLanguages();
     populateLocales();
-    LocaleSettings.setLocaleRaw(appLocale.toLanguageTag());
+    LocaleSettings.setLocaleRawSync(appLocale.toLanguageTag());
     // 词形变化语法说明的译文表跟界面语言走（BUG-2038）。装的是一张内存查表，
     // 与词典引擎里那份英文 transforms JSON 无关，所以放在引擎初始化之后也没问题。
     unawaited(applyTransformDescriptionLocale(appLocale.toLanguageTag()));
@@ -7093,7 +7093,7 @@ class AppModel
     // 种子色画几秒（其余初始化——词典、语言引擎、快捷键——还要一两秒）。
     populateLanguages();
     populateLocales();
-    LocaleSettings.setLocaleRaw(appLocale.toLanguageTag());
+    LocaleSettings.setLocaleRawSync(appLocale.toLanguageTag());
     // The popup process always runs this full branch (separate :popup
     // process, _isInitialised starts false). PopupDictApp.build() reads
     // appModel.theme/darkTheme/themeMode which delegate to themeNotifier,
@@ -7737,7 +7737,7 @@ class AppModel
   /// (`data_root.part.dart`), and is intentionally unaffected by this method.
   Future<void> setAppLocale(String localeTag) async {
     await prefsRepo.setPref('app_locale', localeTag);
-    LocaleSettings.setLocaleRaw(localeTag);
+    LocaleSettings.setLocaleRawSync(localeTag);
     // 语法说明译文表即时换掉：不重启的桌面端也要跟着变（BUG-2038）。
     await applyTransformDescriptionLocale(localeTag);
     if (isDesktopPlatform) {

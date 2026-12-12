@@ -4,6 +4,8 @@ input_directory: lib/i18n
 input_file_pattern: .i18n.json
 output_directory: lib/i18n
 output_file_name: strings.g.dart
+# Keep direct locale getters and synchronous startup / popup language changes.
+lazy: false
 # strings.g.dart 不入库，由 tool/gen_i18n.dart（slang + dart format）生成。关掉文件头的
 # 「Built on <时刻>」：生成结果只取决于输入，gen_i18n 的戳记与「同输入同字节」才成立。
 timestamp: false

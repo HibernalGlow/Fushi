@@ -2,6 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fushi/i18n/strings.g.dart';
 
 void main() {
+  test('applies a saved locale tag before the first translation read', () {
+    LocaleSettings.setLocaleRawSync('en');
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.en));
+
+    expect(LocaleSettings.setLocaleRawSync('zh-CN'), AppLocale.zhCn);
+    expect(LocaleSettings.currentLocale, AppLocale.zhCn);
+    expect(t.reader_furigana_toggle, '点击显示');
+  });
+
   group('Chinese reader settings labels', () {
     test('uses compact labels for furigana modes', () {
       final strings = AppLocale.zhCn.translations;

@@ -1,7 +1,7 @@
 name: Generate i18n
 description: >-
-  Generates fushi/lib/i18n/strings.g.dart (slang + dart format) from the i18n json via
-  fushi/tool/gen_i18n.dart. The file is not tracked in git, so every job that builds the
+  Generates the untracked fushi/lib/i18n/strings*.g.dart files (slang + dart format)
+  from the i18n json via fushi/tool/gen_i18n.dart, so every job that builds the
   app or runs `flutter|dart analyze|test|run` under fushi/ calls this right after
   "Apply pub cache patches"; jobs that only build / test the headless server or other
   packages do not (nothing outside fushi/ imports package:fushi). Needs Flutter on PATH
@@ -11,7 +11,7 @@ description: >-
 runs:
   using: composite
   steps:
-    - name: Generate fushi/lib/i18n/strings.g.dart
+    - name: Generate Fushi translations
       env:
         FUSHI_CI_EFFECT: none
       shell: bash
