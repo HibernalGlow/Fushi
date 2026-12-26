@@ -134,7 +134,7 @@ class _CompanionPanelAppState extends ConsumerState<CompanionPanelApp> {
           if (!changed || !mounted) continue;
           final String tag = appModel.appLocale.toLanguageTag();
           if (tag != LocaleSettings.currentLocale.languageTag) {
-            LocaleSettings.setLocaleRaw(tag);
+            LocaleSettings.setLocaleRawSync(tag);
           }
           setState(() {});
         } on Exception catch (error, stack) {

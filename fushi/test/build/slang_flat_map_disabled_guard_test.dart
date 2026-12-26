@@ -15,9 +15,10 @@ import 'package:test/test.dart';
 
 void main() {
   test('slang.yaml 关闭 flat_map，且没开依赖它的 translation_overrides', () {
-    final List<String> lines = File(
-      'slang.yaml',
-    ).readAsLinesSync().map((String l) => l.split('#').first.trim()).toList();
+    final List<String> lines = File('slang.yaml')
+        .readAsLinesSync()
+        .map((String l) => l.split('#').first.trim())
+        .toList();
     expect(
       lines,
       contains('flat_map: false'),
@@ -30,21 +31,33 @@ void main() {
     );
   });
 
-  test('生成的 strings.g.dart 不含 flat map', () {
-    final File generated = File('lib/i18n/strings.g.dart');
+  test('生成的入口与所有语言文件均不含 flat map', () {
+    final List<File> generated = Directory('lib/i18n')
+        .listSync()
+        .whereType<File>()
+        .where(
+          (File f) =>
+              RegExp(r'^strings(?:_[A-Za-z0-9_]+)?\.g\.dart$')
+                  .hasMatch(f.uri.pathSegments.last),
+        )
+        .toList();
     expect(
-      generated.existsSync(),
-      isTrue,
-      reason: '先跑 `dart fushi/tool/gen_i18n.dart` 生成 strings.g.dart',
+      generated.map((File f) => f.uri.pathSegments.last),
+      containsAll(<String>[
+        'strings.g.dart',
+        'strings_en.g.dart',
+        'strings_zh_CN.g.dart',
+      ]),
+      reason: '先跑 `dart fushi/tool/gen_i18n.dart` 生成翻译',
     );
-    final String text = generated.readAsStringSync();
-    // 规模哨兵：生成物塌成空文件时下面两条恒真。
-    expect(text, contains('class Translations'));
     expect(
-      text,
-      isNot(contains('_flatMapFunction')),
-      reason: 'strings.g.dart 里又出现了 flat map：查 slang.yaml / slang 版本默认值',
+      File('lib/i18n/strings_en.g.dart').readAsStringSync(),
+      contains('class Translations'),
     );
-    expect(text, isNot(contains('setFlatMapFunction')));
+    for (final File file in generated) {
+      final String text = file.readAsStringSync();
+      expect(text, isNot(contains('_flatMapFunction')), reason: file.path);
+      expect(text, isNot(contains('setFlatMapFunction')), reason: file.path);
+    }
   });
 }

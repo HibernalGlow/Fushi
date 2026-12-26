@@ -199,8 +199,8 @@ dependencies:
   shared_preferences: ^2.2.2
   # 测试根下的 SharedPreferences 隔离存储（startup/test_root_shared_preferences.dart）。
   shared_preferences_platform_interface: ^2.3.1
-  slang: ^3.13.0
-  slang_flutter: ^3.13.0
+  slang: ^4.6.0
+  slang_flutter: ^4.6.0
   sliver_tools: ^0.2.12
   stack_trace: ^1.11.1
   shelf: ^1.4.0

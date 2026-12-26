@@ -30,37 +30,39 @@ void main() {
   String read(String repoPath) =>
       File('../$repoPath').readAsStringSync().replaceAll('\r\n', '\n');
 
-  test('strings.g.dart 不被 git 跟踪，且被 .gitignore 忽略', () {
+  test('Slang 入口和语言文件不被 git 跟踪，且被 .gitignore 忽略', () {
     final ProcessResult tracked = Process.runSync('git', <String>[
       'ls-files',
       '--',
       'lib/i18n/strings.g.dart',
+      'lib/i18n/strings_*.g.dart',
     ]);
     expect(tracked.exitCode, 0, reason: '${tracked.stderr}');
     expect(
       (tracked.stdout as String).trim(),
       isEmpty,
-      reason:
-          'strings.g.dart 又被提交了：它由 tool/gen_i18n.dart 生成，'
-          '`git rm --cached fushi/lib/i18n/strings.g.dart`',
+      reason: 'Slang 生成的入口和语言文件只由 tool/gen_i18n.dart 生成',
     );
-    final ProcessResult ignored = Process.runSync('git', <String>[
-      'check-ignore',
-      '-q',
-      '--no-index',
-      'lib/i18n/strings.g.dart',
-    ]);
-    expect(
-      ignored.exitCode,
-      0,
-      reason: 'fushi/.gitignore 必须忽略 /lib/i18n/strings.g.dart',
-    );
+    for (final String name in <String>[
+      'strings.g.dart',
+      'strings_en.g.dart',
+      'strings_zh_CN.g.dart',
+    ]) {
+      final ProcessResult ignored = Process.runSync('git', <String>[
+        'check-ignore',
+        '-q',
+        '--no-index',
+        'lib/i18n/$name',
+      ]);
+      expect(ignored.exitCode, 0, reason: 'fushi/.gitignore 必须忽略 $name');
+    }
   });
 
-  test('生成入口跑 slang + dart format，带戳记', () {
+  test('生成入口跑 slang + dart format，为全部产物写戳记', () {
     final String gen = read(genScript);
     expect(gen, contains("<String>['run', 'slang']"));
-    expect(gen, contains("<String>['format', _output]"));
+    expect(gen, matches(RegExp(r"'format',\s+\.\.\.outputs\.map")));
+    expect(gen, contains("'outputs': _outputsHash(outputs)"));
     expect(gen, contains("'lib/i18n/strings.g.dart'"));
     final String action = read('.github/actions/gen-i18n/action.yml');
     expect(stripComments(action), contains(genScript));
@@ -356,9 +358,8 @@ _JobI18n _analyzeJob(List<String> body) {
   // job 级 defaults.run.working-directory。
   String jobCwd = '.';
   for (final String l in body.take(stepsAt)) {
-    final RegExpMatch? m = RegExp(
-      r'^\s+working-directory:\s*(.+)$',
-    ).firstMatch(l);
+    final RegExpMatch? m = RegExp(r'^\s+working-directory:\s*(.+)$')
+        .firstMatch(l);
     if (m != null) jobCwd = _resolveDir('.', m.group(1)!);
   }
   final int stepsIndent = _indentOf(body[stepsAt]);
@@ -517,9 +518,8 @@ List<_Cmd> _commandsOf(String script, String stepCwd) {
         case 'pushd':
         case 'set-location':
         case 'push-location':
-          final RegExpMatch? q = RegExp(
-            r'''^("[^"]*"|'[^']*')''',
-          ).firstMatch(rest);
+          final RegExpMatch? q = RegExp(r'''^("[^"]*"|'[^']*')''')
+              .firstMatch(rest);
           final String target =
               (q?.group(1) ?? rest.split(RegExp(r'\s+')).first).replaceAll(
                 RegExp(r'[)}]+$'),
